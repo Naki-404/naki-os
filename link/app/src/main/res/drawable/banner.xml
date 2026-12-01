@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naki look: matte graphite with a lit top edge, the white mark, and the wordmark drawn as the N alone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="160" android:startY="0" android:endX="160" android:endY="180"
+                android:startColor="#FF141417" android:endColor="#FF08080A" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#1CFFFFFF" android:pathData="M0,0h320v1.5h-320z" />
+    <path android:pathData="M142,62h36a10,10 0,0 1,10 10v36a10,10 0,0 1,-10 10h-36a10,10 0,0 1,-10 -10v-36a10,10 0,0 1,10 -10z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="160" android:startY="62" android:endX="160" android:endY="118"
+                android:startColor="#FFF6F6F8" android:endColor="#FFDCDCE0" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF0A0A0C" android:pathData="M146,104V76h5.5l13,18V76h5.5v28h-5.5l-13,-18v18z" />
+</vector>

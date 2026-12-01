@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.naki.link'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.naki.link'
+        minSdk 28
+        // 34: Play Protect flags apps built for old Android ("may be unsafe"). Android 11+ hides the netlink
+        // interface list from such apps, which Node's os.networkInterfaces() (Matter's mDNS) reads — so the app
+        // passes the Wi-Fi addresses to the bridge itself (cfg.ifaces) and the bridge falls back to them.
+        targetSdk 34
+        versionCode 2
+        versionName '1.1'
+        ndk { abiFilters 'armeabi-v7a' }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    packagingOptions {
+        // libnode.so is 58 MB: store it compressed and extract at install, like a classic app.
+        jniLibs { useLegacyPackaging true }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { abortOnError false; checkReleaseBuilds false }
+}

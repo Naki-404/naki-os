@@ -1,0 +1,16 @@
+{
+  "name": "naki-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Backend of the «Наки» Alice skill and the connection point for Naki Link TVs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node test-parse.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

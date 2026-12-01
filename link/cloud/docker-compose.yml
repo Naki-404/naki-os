@@ -1,0 +1,24 @@
+# naki-link: its own Compose project, network and volumes. Nothing is shared with other projects on the host.
+name: naki-link
+services:
+  cloud:
+    build: .
+    restart: unless-stopped
+    env_file: .env            # WEBHOOK_SECRET=… (not in git)
+    volumes: [cloud-data:/data]
+    mem_limit: 160m
+    networks: [naki]
+  caddy:
+    image: caddy:2.11.8
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      NAKI_HOST: ${NAKI_HOST}   # e.g. naki.example.com
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 96m
+    networks: [naki]
+volumes: { cloud-data: {}, caddy-data: {}, caddy-config: {} }
+networks: { naki: {} }

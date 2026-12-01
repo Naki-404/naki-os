@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naki look: graphite, the white primary surface as the mark, a dark N. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF0B0B0D" android:pathData="M0,0h48v48h-48z" />
+    <path android:pathData="M15,8h18a7,7 0,0 1,7 7v18a7,7 0,0 1,-7 7h-18a7,7 0,0 1,-7 -7v-18a7,7 0,0 1,7 -7z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="8" android:endX="24" android:endY="40"
+                android:startColor="#FFF6F6F8" android:endColor="#FFDCDCE0" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF0A0A0C" android:pathData="M17,32V16h3.2l7.6,10.4V16H31v16h-3.2l-7.6,-10.4V32z" />
+</vector>

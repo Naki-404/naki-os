@@ -1,0 +1,23 @@
+# Only the skill webhook and the TV socket are served; everything else is 404.
+{$NAKI_HOST} {
+	@alice path /alice/*
+	@tv path /tv
+	handle @alice {
+		reverse_proxy cloud:8080
+	}
+	handle @tv {
+		reverse_proxy cloud:8080
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output stderr
+		format filter {
+			wrap console
+			fields {
+				request>uri replace /alice/[^/]+ /alice/***
+			}
+		}
+	}
+}
