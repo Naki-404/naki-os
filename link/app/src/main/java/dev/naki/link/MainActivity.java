@@ -85,6 +85,22 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
+    /**
+     * Leaving the screen closes it: in the background only the small service stays (the connection and the
+     * commands); fonts, views and graphics go back to the TV.
+     */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Ui.release();
+    }
+
     /** Updates arrive from network threads in bursts; draw at most once per 60 ms. */
     private void queueRender() {
         if (renderQueued) return;

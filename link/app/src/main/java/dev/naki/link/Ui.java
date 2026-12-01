@@ -46,6 +46,12 @@ final class Ui {
 
     // ---- type --------------------------------------------------------------------------------------
 
+    /** The screen is gone: drop the cached faces (the service never draws). */
+    static void release() {
+        sans.clear();
+        monos.clear();
+    }
+
     /** Geist at a weight (variable font; falls back to the system face if the asset is missing). */
     static Typeface sans(Context c, int weight) {
         Typeface t = sans.get(weight);
