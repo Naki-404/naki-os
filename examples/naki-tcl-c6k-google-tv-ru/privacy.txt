@@ -1,0 +1,6 @@
+# Naki OS — второй проход для TCL C6K (AU04). Откат: python naki.py restore
+# Screensaver was switched to com.gathin.tvhome/.ClockDream before dreamx went off.
+com.tcl.ttvs                           # Samba TV ACR viewing tracking, TCL BI analytics, T-Cast, TCL firmware auto-update
+com.google.android.apps.tv.dreamx      # Google ambient screensaver (promos); replaced by the launcher's clock
+com.google.android.syncadapters.calendar   # calendar sync, no calendar on a TV
+com.mediatek.network                   # MediaTek network monitor; Wi-Fi and ADB kept working on another 85C6K

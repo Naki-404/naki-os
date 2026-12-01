@@ -1,0 +1,31 @@
+tools/venv
+tools/adbkey/
+__pycache__/
+launcher/.gradle/
+launcher/build/
+launcher/app/build/
+launcher/local.properties
+# your own TV's dumps (serial, android_id, device names) stay local
+backup/
+# session screenshots and working notes (may show the Wi-Fi name or account avatar) stay local
+shots/
+work/
+# Perfetto traces from tools/trace.py: large, and they hold the TV's process list
+traces/
+# Results from tools/bench.py: result.json carries the address the run was given and the TV's fingerprint.
+bench-results/
+.DS_Store
+
+# Generated install bundles and JVM crash reports stay out of contributions.
+*.apk
+*.aab
+launcher/hs_err_pid*.log
+launcher/replay_pid*.log
+
+# Naki OS
+# The ADB key the TV trusts: a file on some setups, a folder on others. Never commit it.
+tools/adbkey
+tools/adbkey*
+# Per-TV state: the lists applied to each TV (needed for naki.py restore), last address, learned keys.
+.naki/
+.claude/settings.local.json

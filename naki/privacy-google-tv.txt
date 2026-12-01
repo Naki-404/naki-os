@@ -1,0 +1,27 @@
+# Naki OS: общий список приватности для любого Google TV / Android TV.
+# Применяется, когда у профиля нет своего privacy.txt (или без профиля вовсе).
+# Только пакеты, которые десятки протестированных списков в examples/ отключают без последствий;
+# число — сколько списков их отключают (на 2026-12-01). Ничего не удаляется: откат python naki.py restore.
+#
+# Пакетов, которых нет на конкретном ТВ, naki.py пропускает сам.
+
+# Рекламные службы Android 13+ (Privacy Sandbox)
+com.android.adservices.api                  # 92 списка
+com.android.ondevicepersonalization.services # 84
+com.android.federatedcompute.services       # 81
+
+# Отзывы и диагностика
+com.google.android.feedback                 # 406
+com.android.tv.feedbackconsent              # 110
+
+# Тихая установка партнёрских приложений и атрибуция партнёров
+android.autoinstalls.config.google.gtvpai   # 67
+com.google.android.partnersetup             # 208
+
+# Заставка Google с промо; naki.py ставит вместо неё часы Naki OS (без лаунчера — оставляет)
+com.google.android.apps.tv.dreamx           # 81
+
+# Не нужно телевизору
+com.google.android.syncadapters.calendar    # 170
+com.google.android.onetimeinitializer       # 88, срабатывает только при первой настройке
+com.android.printspooler                    # 165

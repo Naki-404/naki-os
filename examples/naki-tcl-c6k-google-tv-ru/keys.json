@@ -1,0 +1,25 @@
+{
+  "_comment": "Пульт TCL C6K (Россия): все кнопки шлют scanCode 240, коды взяты из logcat (InputReader TIDD). naki.py вливает этот файл в тему. Шестерёнка 83 открывает быструю панель настроек; «?» 165 открывает карточку состояния Naki OS.",
+  "_buttons": {
+    "83": "Настройки (шестерёнка)",
+    "4001": "Телевизор (TCL Up / телепрограмма)",
+    "165": "? (KEYCODE_INFO)",
+    "4143": "Иви",
+    "4100": "Окко",
+    "4185": "Премьер",
+    "4164": "Wink",
+    "4020": "TCL",
+    "4186": "ВК Видео"
+  },
+  "settings_key_keycodes": [83],
+  "settings_key_panel": true,
+  "consume_volume_keys": true,
+  "app_keys": [
+    "4001:com.apple.atve.androidtv.appletv",
+    "4143:ru.kinopoisk.tv",
+    "4100:com.google.android.youtube.tvmusic",
+    "4185:com.android.vending",
+    "4186:com.google.android.youtube.tv",
+    "165:com.gathin.tvhome/.NakiInfoActivity"
+  ]
+}

@@ -1,0 +1,83 @@
+# Naki OS — TCL C6K (55C6K, device G08, "Smart TV Pro"), Google TV 14, firmware UTT2.250416.001 AU04, ru-RU.
+# Основа: examples/tcl-65c6k-google-tv (cleanyourtv). Проверено на живом 55C6K 2026-12-01: перезагрузка,
+# главный экран Naki OS, Wi-Fi, Chromecast-порты, кнопки пульта, AdGuard DNS.
+#
+# Оставлено: Google Assistant (голосовой поиск), YouTube Music, Chromecast, AirPlay.
+# Отключено по выбору владельца: Play Игры, Netflix, Prime Video, HBO Max.
+# Слежка TCL (com.tcl.ttvs), заставка Google и прочее — в privacy.txt рядом.
+#
+# Применить: python naki.py install --tv <ip> --profile examples/naki-tcl-c6k-google-tv-ru
+# TCL tracking and analytics
+com.tcl.logkit                         # log capture and upload
+com.tcl.usercenter                     # TCL account sign-in nags
+
+# Feedback, diagnostics and Android 14 ad / privacy services
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.android.adservices.api             # Privacy Sandbox
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# TCL content, ads and promos
+com.tcl.channelplus                    # TCL Live FAST channels
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
+com.tcl.interactive                    # TCL TIAS background service
+com.tcl.messagebox                     # TCL push messages and promos
+com.tcl.waterfall.overseas             # TCL Channel movie/show browser
+# com.tcl.dashboard                      # TCL Home panel and its promos (kept on the C755, see above)
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+com.google.android.partnersetup        # partner attribution
+
+# Retail demo / hotel mode
+com.tcl.exhibit
+com.tcl.esticker
+com.tcl.hotelmenu
+
+# Preloaded apps and services
+com.tcl.ocean.instructions             # e-manual
+com.tcl.repairguide
+# com.tcl.smartalexa                     # Alexa
+com.tcl.guard                          # TCL "cleaner" / app manager
+com.tcl.UpdatePeripheral               # TCL soundbar / peripheral firmware updates
+
+# Spare webviews, print spooler and MediaTek background detection (fourth unit; also in the AU Android 14 list)
+com.android.printspooler
+# com.tcl.android.webview                # spare webview; com.google.android.webview is the active one
+com.mediatek.support.webview           # spare webview
+com.mediatek.backgrounddetection
+
+# Also off on the fourth unit, one day so far (lived with on the Android 12 EU list); uncomment to try them
+# com.mediatek.network                 # MediaTek network monitor; Wi-Fi and ADB kept working
+# com.google.android.syncadapters.calendar
+# com.google.android.onetimeinitializer  # runs once at first setup
+
+# Off by the owner's choice
+com.google.android.play.games
+# com.google.android.youtube.tvmusic
+# com.google.android.katniss             # Google Assistant voice
+
+# Kept on this unit: uncomment if you don't use them
+# com.google.android.apps.mediashell   # Chromecast
+# com.tcl.airplay2                     # AirPlay, together with the next two lines
+# com.mediatek.AirplayAPK
+# com.mediatek.airplaydaemon
+# com.tcl.miracast                     # Miracast screen mirroring
+# com.tcl.magiconnectfree              # TCL T-Cast / Magiconnect phone mirroring
+# com.tcl.gamebar                      # game mode / VRR overlay for consoles
+# com.tcl.ui_mediaCenter               # USB media player
+# com.tcl.gallery                      # USB photo gallery + TCL screensaver
+com.netflix.ninja                    # Netflix, together with the next line
+com.netflix.tokenmanager
+com.amazon.amazonvideo.livingroom    # Prime Video
+# com.google.android.youtube.tv
+# com.google.android.videos            # Play Movies & TV (off on the fourth unit)
+# com.disney.disneyplus                # Disney+ (off on the fourth unit)
+com.wbd.stream                       # HBO Max (off on the fourth unit)
+# com.iqiyi.i18n.tv                    # iQIYI (off on the fourth unit)
+# com.tcl.t_solo                       # "listen alone" headphone audio (off on the fourth unit)
+# com.tcl.hearaid                      # hearing test; off on the fourth unit, sound not checked; the India unit
+#                                        keeps it for the Onkyo speakers (README.md)
+
+# Added for this 55C6K (RU, AU04): silent partner-app installer, active in other TCL G08 lists
+com.tcl.smartlink.core

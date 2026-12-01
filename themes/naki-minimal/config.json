@@ -1,0 +1,38 @@
+{
+  "dock_apps": [
+    "com.google.android.youtube.tv",
+    "ru.kinopoisk.tv",
+    "com.apple.atve.androidtv.appletv",
+    "com.google.android.youtube.tvmusic"
+  ],
+  "fill_dock": true,
+  "hidden_apps": [
+    "com.tcl.t_solo",
+    "com.android.tv.settings"
+  ],
+  "dock_row": true,
+  "single_row": true,
+  "dock_band": false,
+  "dock_title": false,
+  "columns": 7,
+  "rows_below_dock": 0,
+  "show_greeting": true,
+  "icon_only_buttons": true,
+  "icon_only_inputs": true,
+  "glass_style": "rim",
+  "ambient_glow": false,
+  "app_glow": false,
+  "focus_overshoot": false,
+  "advanced_effects": false,
+  "fade_rows": false,
+  "background_color": "#05070C",
+  "wallpaper": true,
+  "wallpaper_true_color": true,
+  "wallpaper_rotation_minutes": 60,
+  "wallpaper_order": "shuffle",
+  "wallpaper_captions": false,
+  "wallpaper_dim": 18,
+  "clock_wallpaper": true,
+  "clock_glow": false,
+  "header_white": true
+}

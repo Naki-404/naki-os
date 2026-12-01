@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 55C6K (Smart TV Pro, G08, MediaTek mt5896), Russia",
+  "os": "Google TV 14",
+  "brand": "TCL",
+  "notes": "Naki OS reference profile: debloat (31), privacy (ttvs, dreamx, calendar sync, MediaTek network monitor), Naki OS launcher with the naki-minimal theme, remote remap (Ivi, Okko, Premier, VK Video, TV button, ? as the system card), AdGuard Private DNS; reboot-checked. ADB port 5555 closes after every reboot on this firmware."
+}
