@@ -4,18 +4,21 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <!-- Matter runs on the home network: UDP 5540 and mDNS (multicast). Nothing else goes outside. -->
+    <!-- One outgoing WebSocket to naki-cloud; nothing listens on the TV. Network state: reconnect when Wi-Fi returns. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <!-- Keeps the bridge answering while the screen is off, and wakes the screen for "включи телевизор". -->
+    <!-- Keeps the line up while the screen is off, and wakes the screen for "включи телевизор". -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Android 14: a foreground service says what it is for. A Matter bridge is a connected device. -->
+    <!-- Android 14: a foreground service says what it is for: the TV as a device Alice controls ("connectedDevice",
+         which asks for one network permission; changing the network is never actually done). -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Opening apps from the background; granted with appops at install (naki.py link install). -->
+    <!-- Granted once over ADB (link/DESIGN.md § Установка): lets Naki Link switch its own accessibility service
+         and media-session access back on when Android turns them off after an update. Touches nothing else. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Opening apps from the background; granted with appops at install (link/DESIGN.md § Установка). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Only to check which of the known apps are installed and to open them (and YouTube's search link). -->
@@ -46,7 +49,6 @@
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
-        android:extractNativeLibs="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity
@@ -74,7 +76,7 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
-        <!-- Puts the TV to sleep and lets the bridge open apps. It filters no keys, so volume keeps ramping. -->
+        <!-- Puts the TV to sleep and lets Naki Link open apps. It filters no keys, so volume keeps ramping. -->
         <service
             android:name=".LinkAccessibility"
             android:exported="false"

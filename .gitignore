@@ -30,16 +30,12 @@ tools/adbkey*
 .naki/
 .claude/settings.local.json
 
-# Naki Link: build output, downloaded runtime and generated bundle (link/DESIGN.md § Сборка rebuilds them)
+# Naki Link: build output and the cloud's local secrets
 link/local.properties
 link/.gradle/
-link/.cache/
 link/build/
 link/app/build/
 link/**/node_modules/
-link/app/src/main/jniLibs/armeabi-v7a/libnode.so
-link/app/src/main/jniLibs/armeabi-v7a/libc++_shared.so
-link/app/src/main/assets/bridge/
 link/cloud/.heroku-app
 link/cloud/.env
 link/cloud/data/

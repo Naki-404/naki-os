@@ -13,8 +13,9 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import org.json.JSONObject;
 
 /**
- * Voice commands from the «Наки» skill: each one does a single, allow-listed thing on the TV and returns a
- * short sentence for Alice to say. Runs on its own thread (some steps wait for an app to open).
+ * Commands from naki-cloud — the «Наки» skill and «Умный дом»: each one does a single, allow-listed thing on
+ * the TV and returns a short sentence for Alice to say (and, for «Умный дом» polls, data). Runs on its own
+ * thread (some steps wait for an app to open).
  * Search text is only ever typed into a search box or put in a search link; nothing is executed.
  */
 final class CloudCommands {
@@ -23,11 +24,23 @@ final class CloudCommands {
 
     private CloudCommands() {}
 
-    /** Result: [ok, say]. */
+    /** Result: [ok, say] or [ok, say, data]. */
     static Object[] run(Context c, JSONObject m) {
         String cmd = m.optString("cmd");
         try {
             switch (cmd) {
+                case "sh_devices": return new Object[]{true, "", new JSONObject().put("apps", Devices.apps(c.getPackageManager()))};
+                case "sh_state": return new Object[]{true, "", state(c)};
+                case "wake": {
+                    boolean was = Actions.isOn(c);
+                    Actions.wake(c);
+                    return ok(was ? "Телевизор уже включён." : "Включаю телевизор.");
+                }
+                case "volume_rel": {
+                    int level = Math.max(0, Math.min(100, volumePercent(c) + m.optInt("delta")));
+                    Actions.setVolume(c, level / 100.0);
+                    return ok("Громкость " + level + ".");
+                }
                 case "open_app": {
                     String pkg = m.optString("pkg");
                     if (!installed(c, pkg)) return no("Такого приложения на телевизоре нет.");
@@ -86,9 +99,32 @@ final class CloudCommands {
                 case "tv_off": Actions.sleep(c); return ok("Выключаю телевизор.");
                 default: return no("Эту команду я пока не умею.");
             }
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | org.json.JSONException e) {
             return no("Не получилось: " + e.getClass().getSimpleName());
         }
+    }
+
+    // ---- «Умный дом» state ----------------------------------------------------------------------------
+
+    /** What «Дом с Алисой» shows: screen on, volume 0–100, mute, pause, the app in front and the app ids. */
+    private static JSONObject state(Context c) throws org.json.JSONException {
+        AudioManager am = c.getSystemService(AudioManager.class);
+        MediaController mc = NakiMedia.current(c, LinkService.foreground());
+        PlaybackState ps = mc == null ? null : mc.getPlaybackState();
+        boolean playing = ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
+        return new JSONObject()
+                .put("on", Actions.isOn(c))
+                .put("volume", volumePercent(c))
+                .put("muted", am.isStreamMute(AudioManager.STREAM_MUSIC))
+                .put("paused", !playing)
+                .put("front", LinkService.foreground())
+                .put("apps", Devices.appIds(c.getPackageManager()));
+    }
+
+    private static int volumePercent(Context c) {
+        AudioManager am = c.getSystemService(AudioManager.class);
+        int max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        return (int) Math.round(am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100.0 / max);
     }
 
     // ---- search -------------------------------------------------------------------------------------
