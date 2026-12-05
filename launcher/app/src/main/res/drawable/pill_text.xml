@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Naki OS: text and icons on a pill or row; naki_on_focus on the white focused fill. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="#FF111111" />
-    <item android:color="#FFFFFFFF" />
+    <item android:state_focused="true" android:color="@color/naki_on_focus" />
+    <item android:color="@color/naki_text_primary" />
 </selector>

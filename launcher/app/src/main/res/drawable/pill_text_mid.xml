@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Secondary lines of a focused list row (package, signing key, an input's "Connected"): dark enough
-     to read on the white focused background at 10sp; unfocused a dim white on the dark glass. -->
+     to read on the white focused background; unfocused a dim white on the dark glass.
+     Naki OS: the unfocused white is the secondary text token, readable at 13sp and up. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="#E6111111" />
-    <item android:color="#73FFFFFF" />
+    <item android:state_focused="true" android:color="#E60A0A0C" />
+    <item android:color="@color/naki_text_secondary" />
 </selector>

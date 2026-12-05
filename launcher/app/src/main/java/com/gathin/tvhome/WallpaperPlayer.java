@@ -93,6 +93,8 @@ final class WallpaperPlayer {
         names = config.wallpaperCaptions && config.wallpaperEnabled && !files.isEmpty()
                 ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
         caption = names.isEmpty() ? null : makeCaption(context, root);
+        // Naki OS: no wallpaper, no backdrop; the glass panels then draw their plain surface.
+        Backdrop.set(null);
         if (config.wallpaperEnabled && !files.isEmpty()) {
             root.addView(image, 0, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -111,7 +113,7 @@ final class WallpaperPlayer {
         File first = WallpaperRotation.find(playable, previous);
         if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
         while (first != null) {
-            Bitmap bitmap = decode(first);
+            Decoded bitmap = decode(first);
             if (bitmap != null) {
                 show(bitmap);
                 // The picture covers the whole screen: the root's plain colour under it is overdraw.
@@ -181,11 +183,11 @@ final class WallpaperPlayer {
         File next = selected;
         loading = true;
         decoder.execute(() -> {
-            Bitmap bitmap = decode(next);
+            Decoded bitmap = decode(next);
             root.post(() -> {
                 loading = false;
                 if (closed || !active) {
-                    if (bitmap != null) bitmap.recycle();
+                    if (bitmap != null) bitmap.picture.recycle();
                     return;
                 }
                 if (bitmap == null) {
@@ -284,16 +286,30 @@ final class WallpaperPlayer {
     }
 
     /** Puts a picture on screen and releases the previous one after a frame has drawn the new one. */
-    private void show(Bitmap bitmap) {
+    private void show(Decoded decoded) {
+        Bitmap bitmap = decoded.picture;
         Bitmap old = current;
         current = bitmap;
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
         image.setImageBitmap(bitmap);
+        // Naki OS: the glass panels show this picture's blurred copy from now on.
+        Backdrop.set(decoded.backdrop);
         if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
     }
 
-    private Bitmap decode(File file) {
+    /** Naki OS: a decoded picture and its small blurred copy for the glass material (null when it could not be made). */
+    private static final class Decoded {
+        final Bitmap picture;
+        final Bitmap backdrop;
+
+        Decoded(Bitmap picture, Bitmap backdrop) {
+            this.picture = picture;
+            this.backdrop = backdrop;
+        }
+    }
+
+    private Decoded decode(File file) {
         try {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
@@ -319,12 +335,15 @@ final class WallpaperPlayer {
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
+            // Naki OS: the material's blurred copy, made once here from the software bitmap (about 3 ms at 240×135),
+            // never per frame.
+            Bitmap backdrop = Backdrop.from(decoded, this.width, this.height);
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
             Bitmap gpu = decoded.copy(Bitmap.Config.HARDWARE, false);
-            if (gpu == null) return decoded;
+            if (gpu == null) return new Decoded(decoded, backdrop);
             decoded.recycle();
-            return gpu;
+            return new Decoded(gpu, backdrop);
         } catch (Exception | OutOfMemoryError failure) {
             return null;
         }

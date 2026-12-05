@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header mark: a black squircle with a 12% white hairline (it sits on near-black) and the «Арка» mark,
+     scaled ×1.5 so it fills the squircle the way it fills a launcher's crop of the adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF000000" android:strokeColor="#1FFFFFFF" android:strokeWidth="2"
+        android:pathData="M54,1C88,1 97,1 102,6S107,20 107,54 107,97 102,102 88,107 54,107 11,107 6,102 1,88 1,54 1,11 6,6 20,1 54,1Z" />
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:strokeColor="#FFF2F2F7" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M33.75,63 A20.25,20.25 0 0 1 74.25,63" />
+        <path android:strokeColor="#FF8E8E93" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M42.75,63 A11.25,11.25 0 0 1 65.25,63" />
+        <path android:fillColor="#FFF2F2F7" android:pathData="M49.5,63 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 z" />
+    </group>
+</vector>

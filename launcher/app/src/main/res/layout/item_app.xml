@@ -7,6 +7,16 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
+    <!-- Naki OS: glass_style lift's soft shadow behind the card (LiftShadow); sized and shown by AppAdapter. -->
+    <View
+        android:id="@+id/shadow"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_gravity="center_horizontal|top"
+        android:alpha="0"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
+
     <FrameLayout
         android:id="@+id/card"
         android:layout_width="180dp"

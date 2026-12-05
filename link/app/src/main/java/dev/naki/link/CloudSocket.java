@@ -22,9 +22,10 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 /**
- * One outgoing WebSocket (RFC 6455) to naki-cloud, kept open for good: reconnects with a growing pause, answers
- * the server's pings, sends its own every 30 s (Heroku drops a connection after 55 s of silence). Text frames
- * only. TLS with the system's certificates and host name check. About 200 lines instead of a Node runtime.
+ * One outgoing WebSocket (RFC 6455) to naki-cloud, kept open for good: reconnects with a growing pause (at once
+ * when the server closes with 1012 "service restart"), answers the server's pings (every 15 s), sends its own every
+ * 30 s (Heroku drops a connection after 55 s of silence). Text frames only. TLS with the system's certificates and
+ * host name check. About 200 lines instead of a Node runtime.
  */
 final class CloudSocket {
     interface Listener {
@@ -36,6 +37,8 @@ final class CloudSocket {
     private static final String TAG = "NakiCloud";
     private static final long[] BACKOFF_S = {1, 2, 5, 10, 30, 60};
     private static final int MAX_MESSAGE = 256 * 1024;
+    /** Close code the server sends when it restarts (deploy, Heroku's daily restart): come back without a pause. */
+    private static final int CLOSE_RESTART = 1012;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final URI uri;
@@ -45,6 +48,7 @@ final class CloudSocket {
     private volatile OutputStream out;
     private volatile boolean running;
     private volatile int attempt;
+    private volatile boolean restarting;
     private Thread reader, pinger;
 
     CloudSocket(String url, Listener listener) {
@@ -102,6 +106,12 @@ final class CloudSocket {
             drop();
             if (!running) break;
             listener.onDown(why);
+            if (restarting) {
+                // the server is restarting: the new one takes connections at once; if not, the usual pauses follow
+                restarting = false;
+                attempt = 0;
+                continue;
+            }
             long pause = BACKOFF_S[Math.min(attempt++, BACKOFF_S.length - 1)];
             try {
                 Thread.sleep(pause * 1000);
@@ -155,8 +165,9 @@ final class CloudSocket {
             if (c > 0 && h.substring(0, c).trim().equalsIgnoreCase("Sec-WebSocket-Accept")) accept = h.substring(c + 1).trim();
         }
         if (!expectedAccept(key).equals(accept)) throw new IOException("handshake: bad accept");
-        // The server pings every 45 s and we every 30 s: two minutes of silence means the line is dead.
-        s.setSoTimeout(120_000);
+        // The server pings every 15 s (older servers: 45 s) and answers ours every 30 s: 75 s of silence means the
+        // line is dead.
+        s.setSoTimeout(75_000);
         out = o;
         return in;
     }
@@ -216,9 +227,12 @@ final class CloudSocket {
                         listener.onText(text);
                     }
                     break;
-                case 0x8:
+                case 0x8: {
+                    int code = payload.length >= 2 ? ((payload[0] & 0xFF) << 8) | (payload[1] & 0xFF) : 0;
+                    if (code == CLOSE_RESTART) restarting = true;
                     frame(0x8, payload.length >= 2 ? new byte[]{payload[0], payload[1]} : new byte[0]);
-                    throw new EOFException("closed by server");
+                    throw new EOFException("closed by server" + (code > 0 ? " (" + code + ")" : ""));
+                }
                 case 0x9:
                     frame(0xA, payload);
                     break;

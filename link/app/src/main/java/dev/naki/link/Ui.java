@@ -17,22 +17,25 @@ import android.view.animation.PathInterpolator;
 import android.widget.TextView;
 
 /**
- * The look of Naki Link: matte anodized graphite, a lit top edge on every surface, colour only
- * where it means something (green = fine, amber = waiting, red = broken), one easing curve, Geist and Geist Mono.
+ * The look of Naki Link: matte graphite panels with a 12% white hairline (a little brighter at the top), colour only
+ * where it means something (ok #30D158, warn #FF9F0A, crit #FF453A), white focus, one easing curve, Geist and
+ * Geist Mono, nothing smaller than 13sp.
  * Everything is drawn with plain drawables: no images, no extra libraries.
  */
 final class Ui {
     // tokens (dark theme)
     static final int BG = 0xFF060607;
-    static final int PANEL_TOP = 0xFF111114, PANEL_BOTTOM = 0xFF0D0D0F;
-    static final int RAISED = 0xFF17171B, RAISED_2 = 0xFF1F1F24;
-    static final int LINE = 0x0FFFFFFF, LINE_STRONG = 0x1CFFFFFF;
-    static final int EDGE_TOP = 0x1CFFFFFF, EDGE_BOTTOM = 0x09FFFFFF;
+    static final int PANEL_TOP = 0xFF18181B, PANEL_BOTTOM = 0xFF121214;
+    static final int SHEET_TOP = 0xFF1C1C20, SHEET_BOTTOM = 0xFF151518;
+    static final int RAISED = 0xFF222226, RAISED_2 = 0xFF2A2A2F;
+    static final int RESTING_TOP = 0xFF323238, RESTING_BOTTOM = 0xFF28282D;
+    static final int LINE = 0x14FFFFFF, LINE_STRONG = 0x1FFFFFFF;
+    static final int EDGE_TOP = 0x29FFFFFF, EDGE_BOTTOM = 0x1FFFFFFF;
     static final int TEXT = 0xFFF2F2F4, TEXT_2 = 0xFFA7A7AF, TEXT_3 = 0xFF86868F;
     static final int BTN_TOP = 0xFFF6F6F8, BTN_BOTTOM = 0xFFDCDCE0, BTN_TEXT = 0xFF0A0A0C;
-    static final int OK = 0xFF46A758, OK_SOFT = 0x2446A758;
-    static final int WARN = 0xFFD4A246, WARN_SOFT = 0x24D4A246;
-    static final int CRIT = 0xFFFF4545, CRIT_SOFT = 0x1FFF4545;
+    static final int OK = 0xFF30D158, OK_SOFT = 0x2430D158;
+    static final int WARN = 0xFFFF9F0A, WARN_SOFT = 0x24FF9F0A;
+    static final int CRIT = 0xFFFF453A, CRIT_SOFT = 0x1FFF453A;
     static final int SCRIM = 0xB3000000;
 
     static final int R_TAG = 6, R_CTL = 10, R_CARD = 16;
@@ -140,7 +143,7 @@ final class Ui {
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_focused}, primary(c, R_CTL));
         s.addState(new int[]{android.R.attr.state_pressed}, primary(c, R_CTL));
-        s.addState(new int[]{}, primary ? edged(c, 0xFF2A2A30, 0xFF1F1F24, R_CTL) : raised(c, R_CTL));
+        s.addState(new int[]{}, primary ? edged(c, RESTING_TOP, RESTING_BOTTOM, R_CTL) : raised(c, R_CTL));
         s.setEnterFadeDuration((int) T_FAST);
         s.setExitFadeDuration((int) T_FAST);
         b.setBackground(s);

@@ -35,22 +35,55 @@
         <item name="android:drawablePadding">0dp</item>
     </style>
 
+    <!-- Naki OS: settings rows and segments on the material: 48dp, Geist, the white focus with dark text. -->
     <style name="SettingsRow">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">18dp</item>
         <item name="android:background">@drawable/settings_choice_bg</item>
-        <item name="android:textColor">#FFFFFFFF</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/settings_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@string/font_regular</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
     </style>
+    <!-- Naki OS: a segment of a segmented control, inside a SettingsSegments track. -->
     <style name="SettingsColumnChoice" parent="SettingsRow">
         <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/settings_segment_bg</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+    </style>
+    <!-- Naki OS: the segmented control's track: 48dp tall with its 40dp segments inset by 4dp. -->
+    <style name="SettingsSegments">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:background">@drawable/settings_segment_track</item>
+    </style>
+    <!-- Naki OS: a section heading and a hint line in settings. -->
+    <style name="SettingsHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/naki_text_primary</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+    </style>
+    <style name="SettingsHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/naki_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@string/font_regular</item>
     </style>
 </resources>

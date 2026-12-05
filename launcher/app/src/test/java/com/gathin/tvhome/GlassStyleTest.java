@@ -19,6 +19,13 @@ public class GlassStyleTest {
         assertEquals(Config.GLASS_HALO, Config.glassStyle("HALO "));
     }
 
+    /** Naki OS: the lift focus. */
+    @Test
+    public void liftByNameAnyCase() {
+        assertEquals(Config.GLASS_LIFT, Config.glassStyle("lift"));
+        assertEquals(Config.GLASS_LIFT, Config.glassStyle(" LIFT"));
+    }
+
     @Test
     public void anythingElseIsGlass() {
         assertEquals(Config.GLASS_DEFAULT, Config.glassStyle("glass"));

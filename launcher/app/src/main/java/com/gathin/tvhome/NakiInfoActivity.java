@@ -45,9 +45,13 @@ import java.util.Locale;
  * protection, how many packages are switched off. Refreshes every two seconds; Back, OK or "?" closes it.
  */
 public final class NakiInfoActivity extends Activity {
-    private static final int ACCENT = 0xFF7BE0C3;
-    private static final int WARN = 0xFFFFC46B;
-    private static final int ALERT = 0xFFFF7B7B;
+    // Naki OS: the tokens (naki_tokens.xml) instead of the mint accent: white fills, green only for «on», the
+    // system's orange and red for warnings.
+    private static final int FILL = 0xFFFFFFFF;
+    private static final int OK = 0xFF30D158;
+    private static final int WARN = 0xFFFF9F0A;
+    private static final int ALERT = 0xFFFF453A;
+    private static final int SECTION = 0xFF8E8E93;
     private static final int TEXT = 0xFFF4F5F7;
     private static final int DIM = 0x99F4F5F7;
     private static final long REFRESH_MS = 2000;
@@ -74,9 +78,10 @@ public final class NakiInfoActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        light = font(R.font.outfit_light);
-        regular = font(R.font.outfit_regular);
-        medium = font(R.font.outfit_medium);
+        // Naki OS: Geist (the brand face) at the same weights.
+        light = font(R.font.geist_light);
+        regular = font(R.font.geist_regular);
+        medium = font(R.font.geist_medium);
         setContentView(build());
         refreshStatic();
     }
@@ -129,6 +134,14 @@ public final class NakiInfoActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.BOTTOM);
+        // Naki OS: the 32dp mark before the name, centred on its capitals.
+        android.widget.ImageView mark = new android.widget.ImageView(this);
+        mark.setImageResource(R.drawable.naki_mark);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams markLp = new LinearLayout.LayoutParams(dp(32), dp(32));
+        markLp.setMarginEnd(dp(12));
+        markLp.gravity = Gravity.CENTER_VERTICAL;
+        head.addView(mark, markLp);
         TextView brand = text("NAKI OS", 30, TEXT, medium);
         brand.setLetterSpacing(0.32f);
         head.addView(brand, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -138,7 +151,7 @@ public final class NakiInfoActivity extends Activity {
 
         View line = new View(this);
         GradientDrawable lineBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{ACCENT, 0x007BE0C3});
+                new int[]{FILL, 0x00FFFFFF});   // Naki OS: white to clear
         line.setBackground(lineBg);
         LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(dp(160), dp(2));
         lineLp.topMargin = dp(10);
@@ -199,7 +212,7 @@ public final class NakiInfoActivity extends Activity {
     }
 
     private void section(LinearLayout col, String title) {
-        TextView t = text(title, 12, ACCENT, medium);
+        TextView t = text(title, 13, SECTION, medium);   // Naki OS: brand grey, 13sp
         t.setLetterSpacing(0.24f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -325,10 +338,10 @@ public final class NakiInfoActivity extends Activity {
         boolean active = lp != null && Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive();
         if (dns != null && dns.contains("adguard")) {
             dnsValue.setText(active ? "AdGuard · включена" : "AdGuard · не отвечает");
-            dnsValue.setTextColor(active ? ACCENT : WARN);
+            dnsValue.setTextColor(active ? OK : WARN);   // Naki OS: green means on
         } else if (active) {
             dnsValue.setText(dns == null ? "зашифрованный DNS" : dns);
-            dnsValue.setTextColor(ACCENT);
+            dnsValue.setTextColor(OK);   // Naki OS
         } else {
             dnsValue.setText("выключена");
             dnsValue.setTextColor(WARN);
@@ -441,12 +454,12 @@ public final class NakiInfoActivity extends Activity {
         Bar(Context c) {
             super(c);
             track.setColor(0x1FFFFFFF);
-            fill.setColor(ACCENT);
+            fill.setColor(FILL);   // Naki OS: white, orange past 75 %, red past 90 %
         }
 
         void set(float v) {
             value = Math.max(0f, Math.min(1f, v));
-            fill.setColor(value >= 0.9f ? ALERT : value >= 0.75f ? WARN : ACCENT);
+            fill.setColor(value >= 0.9f ? ALERT : value >= 0.75f ? WARN : FILL);
             invalidate();
         }
 

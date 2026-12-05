@@ -29,6 +29,7 @@ final class Devices {
         APPS.put("ru.rt.video.app.tv", "Винк");
         APPS.put("com.vk.tv", "ВК Видео");
         APPS.put("com.netflix.ninja", "Нетфликс");
+        APPS.put("com.swiftsoft.anixartd", "Аниксарт");
         APPS.put("org.videolan.vlc", "ВЛЦ");
         APPS.put("com.android.vending", "Плей Маркет");
     }

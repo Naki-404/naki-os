@@ -1,11 +1,9 @@
-# Only the skill webhook and the TV socket are served; everything else is 404.
+# Served: the skill webhook, the TV socket, «Умный дом» (/sh, /oauth) and the health check; everything else is 404.
+# Caddy puts the client's address in X-Forwarded-For itself (incoming ones are not trusted), so the server's default
+# TRUST_PROXY_HOPS=1 reads the right entry behind it.
 {$NAKI_HOST} {
-	@alice path /alice/*
-	@tv path /tv
-	handle @alice {
-		reverse_proxy cloud:8080
-	}
-	handle @tv {
+	@cloud path /alice/* /tv /sh /sh/* /oauth/* /healthz
+	handle @cloud {
 		reverse_proxy cloud:8080
 	}
 	handle {
@@ -16,7 +14,11 @@
 		format filter {
 			wrap console
 			fields {
-				request>uri replace /alice/[^/]+ /alice/***
+				# the webhook secret in /alice/<secret> and the confirmation id in /oauth/authorize/wait?rid=…
+				request>uri regexp "(/alice/|rid=)[^/?&]+" "$1***"
+				request>headers>Authorization delete
+				# the redirect to Yandex carries the one-time authorization code
+				resp_headers>Location delete
 			}
 		}
 	}

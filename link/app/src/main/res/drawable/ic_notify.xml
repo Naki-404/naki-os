@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's small icon: the mark alone, white (an adaptive icon must not be a small icon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="54" android:viewportHeight="54">
+    <group android:translateX="-27" android:translateY="-27">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M33.75,63 A20.25,20.25 0 0 1 74.25,63" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M42.75,63 A11.25,11.25 0 0 1 65.25,63" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M49.5,63 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 z" />
+    </group>
+</vector>

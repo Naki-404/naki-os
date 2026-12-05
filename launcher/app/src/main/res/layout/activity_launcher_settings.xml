@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Naki OS: the background is the blurred wallpaper under 60 % black (MaterialDrawable, set in
+     LauncherSettingsActivity); Geist, white focus and segmented controls throughout. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF101419"
+    android:background="#FF000000"
     android:fillViewport="true">
 
     <LinearLayout
@@ -18,7 +21,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/launcher_settings"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/naki_text_primary"
+            android:fontFamily="@string/font_semibold"
             android:textSize="34sp" />
 
         <TextView
@@ -29,18 +33,11 @@
             android:visibility="gone" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHeading"
             android:layout_marginTop="28dp"
-            android:text="@string/columns_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
+            android:text="@string/columns_label" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/SettingsSegments">
 
             <TextView android:id="@+id/columns4" style="@style/SettingsColumnChoice" android:text="4" />
             <TextView android:id="@+id/columns5" style="@style/SettingsColumnChoice" android:text="5" />
@@ -49,18 +46,11 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHeading"
             android:layout_marginTop="18dp"
-            android:text="@string/rows_below_dock_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
+            android:text="@string/rows_below_dock_label" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/SettingsSegments">
 
             <TextView android:id="@+id/rows0" style="@style/SettingsColumnChoice" android:text="0" />
             <TextView android:id="@+id/rows1" style="@style/SettingsColumnChoice" android:text="1" />
@@ -69,18 +59,11 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHeading"
             android:layout_marginTop="18dp"
-            android:text="@string/dock_opacity_label"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
+            android:text="@string/dock_opacity_label" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/SettingsSegments">
 
             <TextView android:id="@+id/dock100" style="@style/SettingsColumnChoice" android:text="100%" />
             <TextView android:id="@+id/dock70" style="@style/SettingsColumnChoice" android:text="70%" />
@@ -89,18 +72,11 @@
         </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHeading"
             android:layout_marginTop="18dp"
-            android:text="@string/dream_name"
-            android:textColor="#FFFFFFFF"
-            android:textSize="20sp" />
+            android:text="@string/dream_name" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/SettingsSegments">
 
             <TextView android:id="@+id/clockSystem" style="@style/SettingsColumnChoice" android:text="@string/clock_format_system" />
             <TextView android:id="@+id/clock12" style="@style/SettingsColumnChoice" android:text="@string/clock_format_12" />
@@ -123,12 +99,9 @@
             android:layout_marginTop="10dp" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="8dp"
-            android:text="@string/advanced_effects_warning"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+            android:text="@string/advanced_effects_warning" />
 
         <TextView
             android:id="@+id/openOnStartChoice"
@@ -143,12 +116,9 @@
             android:text="@string/follow_theme" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="7dp"
-            android:text="@string/follow_theme_hint"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+            android:text="@string/follow_theme_hint" />
 
         <TextView
             android:id="@+id/defaultHomeChoice"
@@ -157,12 +127,9 @@
             android:text="@string/home_settings" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SettingsHint"
             android:layout_marginTop="7dp"
-            android:text="@string/home_settings_help"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+            android:text="@string/home_settings_help" />
 
         <TextView
             android:id="@+id/tvSettingsChoice"

@@ -7,6 +7,8 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- Naki OS: Watch Next posters published as https links (ContinueWatching.fetch: https only, 2 MB at most) -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
@@ -21,6 +23,11 @@
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
+    <!-- Naki OS: Naki Link's watch history for the «Продолжить просмотр» row; granted only when both are signed
+         with the same key (ContinueWatching also checks the provider's package and signature). -->
+    <uses-permission android:name="dev.naki.link.permission.HISTORY" />
+    <!-- Naki OS: the system's Watch Next row (other apps' «continue watching»), merged into the same row. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <!-- Naki OS: the system card counts disabled packages, which needs every package visible. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
@@ -182,6 +189,8 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.NoDisplay">
+            <!-- Naki OS: BROWSABLE stays (phone remotes send a browsable VIEW); AppLaunchActivity only opens a valid,
+                 launchable package the theme does not hide. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

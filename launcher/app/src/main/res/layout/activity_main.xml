@@ -65,7 +65,7 @@
                 android:layout_height="wrap_content"
                 android:singleLine="true"
                 android:textColor="#B3FFFFFF"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:fontFamily="@string/font_medium"
                 android:letterSpacing="0.22"
                 android:textAllCaps="true" />
@@ -90,7 +90,7 @@
             android:layout_marginTop="12dp"
             android:singleLine="true"
             android:textColor="#99FFFFFF"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:fontFamily="@string/font_medium"
             android:letterSpacing="0.12" />
 
@@ -194,7 +194,7 @@
                     android:ellipsize="end"
                     android:layout_marginStart="4dp"
                     android:textColor="#8CFFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="13sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
                     android:textAllCaps="true" />

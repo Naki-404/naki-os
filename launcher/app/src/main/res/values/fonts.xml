@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The UI fonts, looked up through these strings so a locale can swap in a system family: Outfit has no
-     glyphs for most Vietnamese accented letters, so values-vi points them at the system sans-serif (#833). -->
+<!-- The UI fonts, looked up through these strings so a locale could still swap in a system family.
+     Naki OS: Geist instead of Outfit. Outfit had no Cyrillic (Russian fell back to the system font) and missed
+     most Vietnamese letters (the old values-vi override, #833); Geist covers both, so no locale overrides it. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ReferenceType">
-    <string name="font_body" translatable="false">@font/outfit</string>
-    <string name="font_regular" translatable="false">@font/outfit_regular</string>
-    <string name="font_light" translatable="false">@font/outfit_light</string>
-    <string name="font_extralight" translatable="false">@font/outfit_extralight</string>
-    <string name="font_medium" translatable="false">@font/outfit_medium</string>
+    <string name="font_body" translatable="false">@font/geist</string>
+    <string name="font_regular" translatable="false">@font/geist_regular</string>
+    <string name="font_light" translatable="false">@font/geist_light</string>
+    <string name="font_extralight" translatable="false">@font/geist_extralight</string>
+    <string name="font_medium" translatable="false">@font/geist_medium</string>
+    <string name="font_semibold" translatable="false">@font/geist_semibold</string>
 </resources>

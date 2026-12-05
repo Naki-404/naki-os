@@ -25,7 +25,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.Interpolator;
 import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -221,6 +223,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Packages drawn from their icon and name even when they have a banner (config.xml icon_tiles). */
     private final Set<String> iconTiles;
     private final List<Entry> items = new ArrayList<>();
+    /** Naki OS: glass_style lift, a shared soft shadow behind the focused tile instead of the glass slab. */
+    private final boolean lift;
+    /** Naki OS: lift without a dock title: the focused dock tile's name fades in under it (15sp). */
+    private final boolean nameOnFocus;
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
         this.ctx = ctx;
@@ -248,6 +254,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.appLabels = cfg.appLabels;
         this.appBanners = cfg.appBanners;
         this.uniformTiles = cfg.uniformTiles;
+        this.lift = Config.GLASS_LIFT.equals(cfg.glassStyle);
+        this.nameOnFocus = lift && !cfg.dockTitle && cfg.dockRow;
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
         // its view being rebound to whatever app now sits in that slot.
         setHasStableIds(true);
@@ -432,6 +440,21 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             v.setPadding(v.getPaddingLeft(), pad, v.getPaddingRight(), pad);
         }
         name.setLayoutParams(nameLp);
+        // Naki OS: the focused tile's name under it reads at 15sp (fixed-size view: the fade never relayouts).
+        if (nameOnFocus) ((TextView) name).setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f);
+        if (lift) {
+            View shadow = v.findViewById(R.id.shadow);
+            FrameLayout.LayoutParams shadowLp = (FrameLayout.LayoutParams) shadow.getLayoutParams();
+            shadowLp.width = LiftShadow.outer(w, density);
+            shadowLp.height = LiftShadow.outer(h, density);
+            // Centred on the card, then dropped a little: light from above.
+            shadowLp.topMargin = -Math.round(LiftShadow.SPREAD_DP * density) + Math.round(LiftShadow.DROP_DP * density);
+            shadow.setLayoutParams(shadowLp);
+            shadow.setBackground(LiftShadow.drawable(ctx.getResources(), w, h, density));
+            // One bitmap: apply the fade's alpha while drawing it, not through an offscreen buffer.
+            shadow.forceHasOverlappingRendering(false);
+            shadow.setVisibility(View.VISIBLE);
+        }
         // A sideways row would stretch a match_parent item across the whole screen: give it a grid column's width.
         if (singleRow) v.getLayoutParams().width = inner / dockSize;
         if (uniformTiles) {
@@ -452,7 +475,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             View label = v.findViewById(R.id.label);
             label.setPadding(label.getPaddingLeft(), label.getPaddingTop(), label.getPaddingRight(), Math.round(4f * density));
         }
-        return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
+        return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot, lift);
     }
 
     @Override
@@ -478,14 +501,22 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // The dock has no labels, unless always_show_names asks for them (DockDecoration then makes room in the band).
         // In a single row every tile is the dock's kind: the big title above names it.
         boolean dockKind = DockSlots.inDockRow(dockRow, singleRow, position, dockSize);
-        h.name.setVisibility(dockKind && restNameAlpha == 0f ? View.INVISIBLE : View.VISIBLE);
+        // Naki OS: with lift and no dock title, a dock tile's name shows while it is focused (alpha 0 at rest).
+        h.name.setVisibility(dockKind && restNameAlpha == 0f && !nameOnFocus ? View.INVISIBLE : View.VISIBLE);
         h.inDock = dockKind;
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
         h.name.setAlpha(focused ? 1f : restNameAlpha);
         h.card.setScaleX(focused && animations ? focusScale() : 1f);
         h.card.setScaleY(focused && animations ? focusScale() : 1f);
         h.card.setTranslationY(focused && advancedEffects && !dockKind ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
-        h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
+        // Naki OS: lift draws its own shadow, so no elevation (a dynamic shadow every frame of the zoom).
+        h.card.setTranslationZ(focused && advancedEffects && !lift ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
+        if (lift) {
+            h.shadow.setAlpha(focused ? 1f : 0f);
+            h.shadow.setScaleX(focused && animations ? focusScale() : 1f);
+            h.shadow.setScaleY(focused && animations ? focusScale() : 1f);
+            h.shadow.setTranslationY(h.card.getTranslationY());
+        }
         h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
         h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
         // A fully opaque banner covers the whole card (centerCrop), so the card's own fill under it is drawn for
@@ -914,12 +945,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         /** Alpha of the name while the tile is not focused (always_show_names). */
         final float restNameAlpha;
         final boolean overshoot;
+        /** Naki OS: glass_style lift: the shadow view behind the card, faded and zoomed with it. */
+        final View shadow;
+        final boolean lift;
         /** A dock tile: it grows in place without advanced_effects' lift, which reads as off-centre in the band (#2135). */
         boolean inDock;
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
-               boolean reducedMotion, float restNameAlpha, boolean overshoot) {
+               boolean reducedMotion, float restNameAlpha, boolean overshoot, boolean lift) {
             super(v);
+            shadow = v.findViewById(R.id.shadow);
+            this.lift = lift;
             card = v.findViewById(R.id.card);
             cardBackground = card.getBackground();
             banner = v.findViewById(R.id.banner);
@@ -954,9 +990,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 view.animate().cancel();
                 banner.animate().cancel();
                 name.animate().cancel();
+                shadow.animate().cancel();
                 float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
                 float s = focused ? scale : 1f;
-                if (!animations) {
+                if (lift) {
+                    focusLift(view, focused, s, density);
+                } else if (!animations) {
                     view.setScaleX(1f);
                     view.setScaleY(1f);
                     view.setTranslationY(0f);
@@ -1000,6 +1039,55 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     listener.onTileFocused(pos, view);
                 }
             });
+        }
+
+        /**
+         * Naki OS: glass_style lift. The card zooms to the focus scale while its shadow fades in and zooms with it
+         * (200 ms in, 150 ms out, the standard ease), and the name fades in 60 ms later. Reduced motion keeps the
+         * short zoom without a layer; animations off sets the end state.
+         */
+        private void focusLift(View view, boolean focused, float s, float density) {
+            float lifted = focused && advancedEffects && !inDock ? -4f * density : 0f;
+            float nameAlpha = focused ? 1f : restNameAlpha;
+            name.setTranslationY(density * 4f);
+            if (!animations) {
+                view.setScaleX(1f);
+                view.setScaleY(1f);
+                view.setTranslationY(0f);
+                shadow.setScaleX(1f);
+                shadow.setScaleY(1f);
+                shadow.setTranslationY(0f);
+                shadow.setAlpha(focused ? 1f : 0f);
+                name.setAlpha(nameAlpha);
+                return;
+            }
+            int ms = reducedMotion ? (focused ? Motion.REDUCED_MS : 60) : focused ? LIFT_IN_MS : LIFT_OUT_MS;
+            Interpolator ease = reducedMotion ? new DecelerateInterpolator() : Ease.STANDARD;
+            android.view.ViewPropertyAnimator zoom = view.animate().scaleX(s).scaleY(s).translationY(lifted)
+                    .setDuration(ms).setInterpolator(ease);
+            if (!reducedMotion) zoom.withLayer();
+            zoom.start();
+            shadow.animate().alpha(focused ? 1f : 0f).scaleX(s).scaleY(s).translationY(lifted)
+                    .setDuration(ms).setInterpolator(ease).start();
+            if (reducedMotion) {
+                name.setAlpha(nameAlpha);
+            } else {
+                name.animate().alpha(nameAlpha).setStartDelay(focused ? NAME_DELAY_MS : 0)
+                        .setDuration(focused ? NAME_FADE_MS : LIFT_OUT_MS).setInterpolator(Ease.STANDARD).start();
+            }
+        }
+    }
+
+    /** Naki OS: lift's timing: the zoom and shadow in and out, and the name's fade after a short delay. */
+    static final int LIFT_IN_MS = 200, LIFT_OUT_MS = 150, NAME_FADE_MS = 160, NAME_DELAY_MS = 60;
+    /**
+     * The standard ease (0.2, 0, 0, 1): quick start, long soft landing. In a holder class of its own, so the JVM unit
+     * tests that use AppAdapter's sizes never build an Android interpolator.
+     */
+    static final class Ease {
+        static final Interpolator STANDARD = new PathInterpolator(0.2f, 0f, 0f, 1f);
+
+        private Ease() {
         }
     }
 }

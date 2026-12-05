@@ -36,6 +36,30 @@ public final class NakiMedia extends NotificationListenerService {
         }
     }
 
+    /** `dumpsys activity service dev.naki.link/.LinkService meta`: every session's metadata, for debugging. */
+    static void describe(Context c, java.io.PrintWriter out) {
+        try {
+            MediaSessionManager m = c.getSystemService(MediaSessionManager.class);
+            for (MediaController mc : m.getActiveSessions(new ComponentName(c, NakiMedia.class))) {
+                MediaMetadata md = mc.getMetadata();
+                out.println("session " + mc.getPackageName() + (md == null ? ": no metadata" : ":"));
+                if (md == null) continue;
+                for (String k : md.keySet()) {
+                    android.graphics.Bitmap b = md.getBitmap(k);
+                    if (b != null) {
+                        out.println("  " + k + " = bitmap " + b.getWidth() + "x" + b.getHeight());
+                        continue;
+                    }
+                    CharSequence t = md.getText(k);
+                    String v = t != null ? t.toString() : String.valueOf(md.getLong(k));
+                    out.println("  " + k + " = " + (v.length() > 160 ? v.substring(0, 160) + "…" : v));
+                }
+            }
+        } catch (SecurityException e) {
+            out.println("no access to sessions");
+        }
+    }
+
     /** The position right now, from the last reported position, its time and the playback speed. */
     static long position(MediaController mc) {
         PlaybackState s = mc.getPlaybackState();

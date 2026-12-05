@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Naki OS: a menu row, white while focused (naki_focus_fill) with the row radius token. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <solid android:color="#F5FFFFFF" />
-            <corners android:radius="13dp" />
+            <solid android:color="@color/naki_focus_fill" />
+            <corners android:radius="@dimen/naki_radius_row" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />
-            <corners android:radius="13dp" />
+            <corners android:radius="@dimen/naki_radius_row" />
         </shape>
     </item>
 </selector>

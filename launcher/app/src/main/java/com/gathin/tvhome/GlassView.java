@@ -29,11 +29,20 @@ public class GlassView extends View {
     /** glass_style rim or halo: no sheen and no fill, only the crisp rim (and, for halo, a lighter outer glow). */
     private boolean flat;
     private boolean halo;
+    /**
+     * Naki OS: glass_style lift. No rim on the tile's edge (it vanished on white banners): one ring a little outside
+     * the zoomed tile, which reads on any banner. The shadow under the tile is the tile's own (LiftShadow).
+     */
+    private boolean lift;
+    /** lift: the ring's gap from the tile edge and its width, in px. */
+    private final float ringGap, ringWidth;
 
     public GlassView(Context context, AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
         radius = 20f * density;
+        ringGap = 2.5f * density;
+        ringWidth = 2f * density;
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(1.5f * density);
         rim.setColor(0xCCFFFFFF);
@@ -46,7 +55,9 @@ public class GlassView extends View {
 
     /** Tints the rim and the outer glow; 0 restores the plain white glass. */
     void setAccent(int argb) {
-        if (argb == 0) {
+        if (argb == 0 && lift) {
+            rim.setColor(0xF2FFFFFF);   // Naki OS: the lift ring is near-solid white, the focus token
+        } else if (argb == 0) {
             glowRgb = 0xFFFFFF;
             glowAlpha = 0x30;
             rim.setColor(0xCCFFFFFF);
@@ -65,7 +76,9 @@ public class GlassView extends View {
     void setStyle(String style) {
         flat = Config.GLASS_RIM.equals(style) || Config.GLASS_HALO.equals(style);
         halo = Config.GLASS_HALO.equals(style);
-        rim.setStrokeWidth((flat ? 2f : 1.5f) * density);
+        lift = Config.GLASS_LIFT.equals(style);   // Naki OS
+        rim.setStrokeWidth(lift ? ringWidth : (flat ? 2f : 1.5f) * density);
+        if (lift) rim.setColor(0xF2FFFFFF);
         invalidate();
     }
 
@@ -81,10 +94,22 @@ public class GlassView extends View {
         specular.setShader(new LinearGradient(0, 0, 0, h * 0.45f, 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
     }
 
+    /** lift draws only its ring, at the tile's edge plus the gap. */
+    boolean isLift() {
+        return lift;
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         float inset = 6f * density;   // room for the glow
         rect.set(inset, inset, getWidth() - inset, getHeight() - inset);
+        if (lift) {
+            // Naki OS: the ring sits ringGap outside the zoomed tile; 2.5 + 2 dp stays inside the 6 dp inset.
+            float out = ringGap + ringWidth / 2f;
+            rect.inset(-out, -out);
+            canvas.drawRoundRect(rect, radius + out, radius + out, rim);
+            return;
+        }
 
         // Outer glow: thin rings across the inset, each a little fainter, so it fades out smoothly. Three wide
         // strokes left visible bands once the glow took an app's colour at a stronger alpha. The hardware layer

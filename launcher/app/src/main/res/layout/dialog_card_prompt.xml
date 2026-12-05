@@ -60,7 +60,7 @@
         android:layout_marginTop="8dp"
         android:maxLines="2"
         android:textColor="#80FFFFFF"
-        android:textSize="12sp"
+        android:textSize="13sp"
         android:letterSpacing="0.03"
         android:fontFamily="@string/font_body" />
 

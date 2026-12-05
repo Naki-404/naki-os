@@ -4,9 +4,9 @@ services:
   cloud:
     build: .
     restart: unless-stopped
-    env_file: .env            # WEBHOOK_SECRET=… (not in git)
-    volumes: [cloud-data:/data]
+    env_file: .env            # WEBHOOK_SECRET=… (not in git); the server keeps nothing on disk
     mem_limit: 160m
+    stop_grace_period: 5s     # SIGTERM: the TVs are told to reconnect, requests in flight get up to 3 s
     networks: [naki]
   caddy:
     image: caddy:2.11.8
@@ -20,5 +20,5 @@ services:
       - caddy-config:/config
     mem_limit: 96m
     networks: [naki]
-volumes: { cloud-data: {}, caddy-data: {}, caddy-config: {} }
+volumes: { caddy-data: {}, caddy-config: {} }
 networks: { naki: {} }

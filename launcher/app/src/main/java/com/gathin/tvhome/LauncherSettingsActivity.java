@@ -1,7 +1,6 @@
 package com.gathin.tvhome;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -50,6 +49,8 @@ public final class LauncherSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_launcher_settings);
+        // Naki OS: the wallpaper Home shows, blurred, under 60 % black (a plain dark surface without one).
+        findViewById(R.id.settingsRoot).setBackground(new MaterialDrawable(this, MaterialDrawable.SCREEN, 0f, false));
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         Config config = Config.load(this);
         View reorderChoice = findViewById(R.id.reorderChoice);
@@ -139,11 +140,11 @@ public final class LauncherSettingsActivity extends Activity {
             if (advancedEffects) {
                 setAdvanced(false);
             } else {
-                new AlertDialog.Builder(this)
-                        .setTitle(R.string.advanced_effects)
-                        .setMessage(R.string.advanced_effects_warning)
-                        .setPositiveButton(R.string.enable, (dialog, which) -> setAdvanced(true))
-                        .setNegativeButton(android.R.string.cancel, null)
+                // Naki OS: the material dialog instead of the system AlertDialog.
+                new NakiDialog(this, getString(R.string.advanced_effects))
+                        .message(getString(R.string.advanced_effects_warning))
+                        .button(getString(R.string.enable), () -> setAdvanced(true))
+                        .button(getString(android.R.string.cancel), null)
                         .show();
             }
         });
@@ -190,39 +191,22 @@ public final class LauncherSettingsActivity extends Activity {
         // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
         File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
         if (single != null && single.isFile()) images.add(0, single);
-        String[] labels = new String[images.size() + 1];
-        // Names from wallpapers/captions.txt when the theme has them, so the list can show any language.
+        // Names from wallpapers/captions.txt when the theme has them, so the grid can show any language.
         java.util.Map<String, String> captions = WallpaperCaptions.read(
                 dir == null ? null : new File(dir, "wallpapers"));
-        for (int i = 0; i < images.size(); i++) {
-            String caption = captions.get(images.get(i).getName());
-            labels[i] = caption != null ? caption : images.get(i).getName();
+        List<String> labels = new ArrayList<>();
+        for (File image : images) {
+            String caption = captions.get(image.getName());
+            labels.add(caption != null ? caption : image.getName());
         }
-        labels[images.size()] = getString(R.string.wallpaper_none);
-        String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
-        int checked = "none".equals(current) ? images.size()
-                : indexOf(images, current);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.wallpaper_label)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which == images.size()) {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
-                    } else {
-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
-                                images.get(which).getName()).apply();
-                    }
-                    changed();
-                    Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
-                    refresh();
-                })
-                .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
-                    choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
-                    changed();
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        // Naki OS: a grid of thumbnails (WallpaperPicker) instead of the AlertDialog's list of names.
+        new WallpaperPicker(this, images, labels, choices.getString(Config.WALLPAPER_CHOICE_KEY, null), choice -> {
+            if (choice == null) choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
+            else choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, choice).apply();
+            changed();
+            Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+            refresh();
+        }).show();
     }
 
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
@@ -238,27 +222,21 @@ public final class LauncherSettingsActivity extends Activity {
             if (!seen) apps.add(new String[]{r.loadLabel(pm).toString(), pkg});
         }
         Collections.sort(apps, (a, b) -> a[0].compareToIgnoreCase(b[0]));
-        String[] labels = new String[apps.size() + 1];
-        labels[0] = getString(R.string.off);
         String current = choices.getString(OpenOnStart.KEY, "");
-        int checked = 0;
-        for (int i = 0; i < apps.size(); i++) {
-            labels[i + 1] = apps.get(i)[0];
-            if (apps.get(i)[1].equals(current)) checked = i + 1;
+        // Naki OS: the material dialog; the current app is marked and focused.
+        NakiDialog dialog = new NakiDialog(this, getString(R.string.open_on_start_label));
+        dialog.choice(getString(R.string.off), current.isEmpty(), () -> {
+            choices.edit().remove(OpenOnStart.KEY).apply();
+            refresh();
+        });
+        for (String[] app : apps) {
+            dialog.choice(app[0], app[1].equals(current), () -> {
+                OpenOnStart.skipThisBoot(this);
+                choices.edit().putString(OpenOnStart.KEY, app[1]).apply();
+                refresh();
+            });
         }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.open_on_start_label)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which == 0) choices.edit().remove(OpenOnStart.KEY).apply();
-                    else {
-                        OpenOnStart.skipThisBoot(this);
-                        choices.edit().putString(OpenOnStart.KEY, apps.get(which - 1)[1]).apply();
-                    }
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        dialog.button(getString(android.R.string.cancel), null).show();
     }
 
     /** The picked app's name, its package when it is gone, or Off. */
@@ -271,14 +249,6 @@ public final class LauncherSettingsActivity extends Activity {
         } catch (PackageManager.NameNotFoundException e) {
             return pkg;
         }
-    }
-
-    private static int indexOf(List<File> images, String name) {
-        if (name == null) return -1;
-        for (int i = 0; i < images.size(); i++) {
-            if (images.get(i).getName().equals(name)) return i;
-        }
-        return -1;
     }
 
     /**

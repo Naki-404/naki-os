@@ -7,7 +7,8 @@ import android.util.TypedValue;
 
 /**
  * The typeface behind one of the font_* strings in res/values/fonts.xml, for views built in code. The string
- * points at a bundled font, or, in locales Outfit can't draw (values-vi), names a system family (#833).
+ * points at a bundled font, or a locale could name a system family instead (#833).
+ * Naki OS: the bundled font is Geist, which covers Cyrillic and Vietnamese, so no locale overrides it now.
  */
 final class UiFont {
     private UiFont() {}

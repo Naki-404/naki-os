@@ -151,6 +151,11 @@
     <!-- Cinematic top shelf (cinematic_home): the line under the focused dock app's name; %1$s is when it was
          last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
     <string name="last_opened">Последний запуск: %1$s</string>
+    <!-- Naki OS: the «Продолжить просмотр» row: «Кинопоиск · осталось 34 мин». -->
+    <string name="continue_left_min">осталось %1$d мин</string>
+    <string name="continue_left_h">осталось %1$d ч</string>
+    <string name="continue_left_hm">осталось %1$d ч %2$d мин</string>
+    <string name="continue_watched">просмотрено %1$d%%</string>
     <string name="game_live">Сейчас в эфире</string>
     <string name="clock_format_system">Системные</string>
     <string name="clock_format_12">12-часовой</string>

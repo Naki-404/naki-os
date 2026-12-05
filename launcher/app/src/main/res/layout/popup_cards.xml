@@ -18,7 +18,7 @@
         android:paddingBottom="6dp"
         android:text="@string/module_cards"
         android:textColor="#8CFFFFFF"
-        android:textSize="11sp"
+        android:textSize="13sp"
         android:fontFamily="@string/font_medium"
         android:letterSpacing="0.18"
         android:textAllCaps="true" />

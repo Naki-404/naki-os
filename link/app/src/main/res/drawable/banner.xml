@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Naki look: matte graphite with a lit top edge, the white mark, and the wordmark drawn as the N alone. -->
+<!-- Naki Link TV banner: black, the «Арка» mark without legs (×1.6) and the wordmark in Geist outlines
+     («Naki» 600 in #F2F2F7, «Link» 500 in #8E8E93). Paths generated from assets/fonts/Geist.ttf with fontTools. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
-    <path android:pathData="M0,0h320v180h-320z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="160" android:startY="0" android:endX="160" android:endY="180"
-                android:startColor="#FF141417" android:endColor="#FF08080A" />
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#1CFFFFFF" android:pathData="M0,0h320v1.5h-320z" />
-    <path android:pathData="M142,62h36a10,10 0,0 1,10 10v36a10,10 0,0 1,-10 10h-36a10,10 0,0 1,-10 -10v-36a10,10 0,0 1,10 -10z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="160" android:startY="62" android:endX="160" android:endY="118"
-                android:startColor="#FFF6F6F8" android:endColor="#FFDCDCE0" />
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#FF0A0A0C" android:pathData="M146,104V76h5.5l13,18V76h5.5v28h-5.5l-13,-18v18z" />
+    <path android:fillColor="#FF000000" android:pathData="M0,0h320v180h-320z" />
+    <group android:translateX="-14.66" android:translateY="3.6" android:scaleX="1.6" android:scaleY="1.6">
+        <path android:strokeColor="#FFF2F2F7" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M33.75,63 A20.25,20.25 0 0 1 74.25,63" />
+        <path android:strokeColor="#FF8E8E93" android:strokeWidth="4.5" android:strokeLineCap="round"
+            android:pathData="M42.75,63 A11.25,11.25 0 0 1 65.25,63" />
+        <path android:fillColor="#FFF2F2F7" android:pathData="M49.5,63 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 z" />
+    </group>
+    <path android:fillColor="#FFF2F2F7" android:pathData="M124.74 103V77H130.32L141.5 96.57V77H146.27V103H140.55L129.5 83.99V103Z M157.43 103.44Q154.38 103.44 152.51 102.03Q150.64 100.63 150.64 98.11Q150.64 95.56 152.21 94.14Q153.79 92.72 156.99 92.09L163.49 90.82Q163.49 88.73 162.54 87.69Q161.58 86.64 159.73 86.64Q158.02 86.64 157.05 87.42Q156.07 88.2 155.74 89.68L150.97 89.44Q151.53 86.35 153.81 84.68Q156.08 83.01 159.73 83.01Q163.9 83.01 166.04 85.1Q168.18 87.2 168.18 91.12V98.25Q168.18 99.02 168.45 99.31Q168.71 99.59 169.26 99.59H169.89V103Q169.67 103.07 169.17 103.11Q168.68 103.16 168.19 103.16Q166.97 103.16 166.02 102.76Q165.07 102.36 164.55 101.41Q164.02 100.45 164.02 98.77L164.44 99.05Q164.13 100.33 163.17 101.33Q162.21 102.33 160.74 102.89Q159.27 103.44 157.43 103.44ZM158.39 100.03Q159.95 100.03 161.09 99.41Q162.23 98.8 162.86 97.69Q163.49 96.58 163.49 95.1V94.01L158.42 95.03Q156.87 95.34 156.18 95.99Q155.49 96.64 155.49 97.67Q155.49 98.79 156.24 99.41Q157 100.03 158.39 100.03Z M173.02 103V77H177.71V92.28L185.72 83.45H191.49L183.85 91.58L191.75 103H186.49L180.78 94.36L177.71 97.62V103Z M196.02 103V83.45H200.7V103ZM195.93 80.83V76.69H200.79V80.83Z" />
+    <path android:fillColor="#FF8E8E93" android:pathData="M214.45 103V77H218.4V101.53L216.32 99.39H231.07V103Z M235.4 103V83.52H239.28V103ZM235.32 80.69V76.82H239.36V80.69Z M244.78 103V83.52H248.31L248.45 88.73L247.98 88.45Q248.32 86.57 249.23 85.39Q250.14 84.21 251.46 83.64Q252.77 83.08 254.31 83.08Q256.51 83.08 257.97 84.05Q259.43 85.01 260.17 86.68Q260.91 88.34 260.91 90.47V103H257.03V91.66Q257.03 89.94 256.66 88.76Q256.29 87.58 255.46 86.96Q254.63 86.34 253.26 86.34Q251.21 86.34 249.93 87.7Q248.66 89.06 248.66 91.66V103Z M266.42 103V77H270.3V93.16L279.03 83.52H283.97L276.32 91.71L284.26 103H279.76L273.74 94.14L270.3 97.79V103Z" />
 </vector>

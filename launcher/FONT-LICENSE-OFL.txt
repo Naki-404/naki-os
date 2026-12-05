@@ -1,8 +1,13 @@
-Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+Naki OS: the launcher's UI font is now Geist (app/src/main/res/font/geist.ttf, from Naki Link's assets), which
+has the Cyrillic and Vietnamese letters Outfit lacked. Outfit is no longer bundled. Geist's licence follows.
+
+-----------------------------------------------------------
+
+Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

@@ -184,6 +184,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView greeting;
     private View clockBlock;
     private View btnInputs;
+    /** Naki OS: the «Продолжить просмотр» row above the dock (ContinueRow); null until onCreate makes it. */
+    private ContinueRow continueRow;
+    /** Naki OS: dock_title, kept for placing the continue row above the dock's title room. */
+    private boolean continueDockTitle;
+    /** Naki OS: glass_style lift: the glass is only a ring, faded on the standard ease (200 ms in, 150 ms out). */
+    private boolean glassLift;
+    /** Naki OS: the greeting's own letter spacing, put back when the brand line gives way to a greeting. */
+    private float greetingSpacing;
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
     private boolean showInputsPill = true;
     private TextView btnWifi;
@@ -549,6 +557,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
         greetingColor = greeting.getCurrentTextColor();
+        greetingSpacing = greeting.getLetterSpacing();   // Naki OS: restored after the brand line
         if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
         if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
@@ -606,8 +615,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (shamsi) {
             shamsiDate.setVisibility(View.VISIBLE);
             TextView date = findViewById(R.id.date);
-            date.setTextSize(11f);
-            lunarDate.setTextSize(11f);
+            // Naki OS: 13sp is the smallest text on Home.
+            date.setTextSize(13f);
+            lunarDate.setTextSize(13f);
             date.setPadding(0, (int) (4 * density), 0, 0);
         }
         vpnApp = cfg.vpnApp;
@@ -727,7 +737,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
-            if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            // Naki OS: except with lift and no dock title, where the focused dock tile's name fades in there.
+            boolean nameOnFocus = Config.GLASS_LIFT.equals(cfg.glassStyle) && !cfg.dockTitle && cfg.dockRow;
+            if (singleRow && !cfg.alwaysShowNames && !nameOnFocus) want += (int) (29 * density);
+            // Naki OS: the next tile's card peeked 1-2 px in at the screen edge (RowFit); clip the row past it.
+            if (singleRow) {
+                int[] fit = RowFit.clip(r - l, grid.getPaddingLeft(), grid.getPaddingRight(), COLUMNS, tileW);
+                Rect clip = fit == null ? null : new Rect(fit[0], 0, fit[1], h);
+                if (!java.util.Objects.equals(clip, grid.getClipBounds())) grid.setClipBounds(clip);
+            }
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -751,6 +769,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Cold start or column count > 4: the first focus can run before the grid has its final width or
             // padding, leaving the glass at the XML design size until a key is pressed.
             grid.post(this::refitGlass);
+            grid.post(this::placeContinueRow);   // Naki OS: the row above the dock follows the dock's line
         });
 
         // The wallpaper caption sits on the screen, not in the grid: fade it while the grid is scrolled away from
@@ -759,9 +778,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                boolean away = rv.canScrollVertically(-1) && rv.computeVerticalScrollOffset() > captionScrollSlop;
+                // Naki OS: the continue row floats over the screen like the caption: it goes while the tiles scroll up.
+                if (continueRow != null) continueRow.scrolledAway(away);
                 if (wallpaperPlayer == null) return;
-                wallpaperPlayer.scrolledAway(rv.canScrollVertically(-1)
-                        && rv.computeVerticalScrollOffset() > captionScrollSlop);
+                wallpaperPlayer.scrolledAway(away);
             }
         });
 
@@ -865,6 +886,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         btnLibraryTop.setVisibility(cfg.libraryButton && cfg.appLibrary ? View.VISIBLE : View.GONE);
         addTopBarApps(cfg.topBarApps, cfg.launchActions);
+        // Naki OS: «Продолжить просмотр», a row of cards above the dock in place of the old «Continue» pill.
+        continueDockTitle = cfg.dockTitle;
+        glassLift = Config.GLASS_LIFT.equals(cfg.glassStyle);
+        int continueAt = root.indexOfChild(glass);
+        continueRow = new ContinueRow(this, root, continueAt < 0 ? root.getChildCount() : continueAt,
+                new ContinueRow.Host() {
+                    @Override
+                    public void continueDown() {
+                        focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                    }
+
+                    @Override
+                    public void continueUp() {
+                        focusTopBarFromContinue();
+                    }
+                }, animations, reducedMotion);
         iconOnlyButtons = cfg.iconOnlyButtons;
         topMenu = cfg.topMenu;
         wifiIconOnly = iconOnlyButtons && cfg.wifiLabelWidth <= 0;
@@ -918,6 +955,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                // Naki OS: the continue row lies between the top bar and the dock: Down stops there first.
+                if (focusContinueRow(singleRow ? lastFocused : lastFocused % COLUMNS)) return true;
                 // Back to the dock tile Up came from, not wherever the focus finder lands.
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
@@ -1137,6 +1176,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
         updatePanel();
+        if (continueRow != null) continueRow.refresh();   // Naki OS: on the row's own background thread
         // Back from an app opened from its tile, focus is still on that tile, so the cinematic "Last opened" line kept
         // the time from before this launch ("2 days ago" right after opening it). Refresh it.
         if (cinematic && heroMeta != null && lastFocused >= 0 && lastFocused < adapter.appCount()) updateHeroMeta(lastFocused);
@@ -1413,6 +1453,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
+        if (continueRow != null) continueRow.close();   // Naki OS: stops the row's loader thread
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         wallpaperPlayer.close();
@@ -1448,8 +1489,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- reorder ---------------------------------------------------------------------------------
 
-    /** Blue the glass turns while reorder mode is on. */
-    private static final int REORDER_ACCENT = 0xFF6EC1FF;
+    /** Naki OS: the glass's ring while reorder mode is on: white, as every focus is (the pill shows 20 % white). */
+    private static final int REORDER_ACCENT = 0xFFF2F2F7;
 
     /**
      * Reorder mode (top-bar button). While it is on, every key comes here first:
@@ -1886,7 +1927,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springY.cancel();
             glass.setTranslationX(x);
             glass.setTranslationY(y);
-            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
+            // Naki OS: lift's ring fades in with the tile's zoom, on the same ease and time.
+            if (animations && !reducedMotion && glassLift) glass.animate().alpha(1f).setDuration(AppAdapter.LIFT_IN_MS)
+                    .setInterpolator(AppAdapter.Ease.STANDARD).start();
+            else if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
             else glass.setAlpha(1f);
             glassShown = true;
         } else if (!animations) {
@@ -2279,7 +2323,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!glassShown) return;
         glassShown = false;
         glass.animate().cancel();
-        if (animations && !reducedMotion) glass.animate().alpha(0f).setDuration(160).start();
+        if (animations && !reducedMotion && glassLift) glass.animate().alpha(0f).setDuration(AppAdapter.LIFT_OUT_MS)
+                .setInterpolator(AppAdapter.Ease.STANDARD).start();   // Naki OS: lift's 150 ms out
+        else if (animations && !reducedMotion) glass.animate().alpha(0f).setDuration(160).start();
         else glass.setAlpha(0f);
     }
 
@@ -2470,7 +2516,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (singleRow) {
             // One row: Up leaves for the top bar, Down has nowhere to go, and Left/Right walk the whole row,
             // stopping at its two ends (the default focus search scrolls the row to the next tile).
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return false;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                // Naki OS: the continue row sits between the row and the top bar.
+                if (focusContinueRow(position)) {
+                    grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);
+                    return true;
+                }
+                return false;
+            }
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return true;
             boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
             int last = adapter.focusablePosition(count - 1);
@@ -2494,7 +2547,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) {
+                // Naki OS: the continue row above the dock comes first, then the top bar.
+                if (focusContinueRow(position)) {
+                    grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);
+                    return true;
+                }
+                return false;                              // dock row: let focus move to the top bar
+            }
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -2601,6 +2661,84 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (button != btnInputs && button.getVisibility() == View.VISIBLE) return button;
         }
         return findViewById(R.id.btnSettings);
+    }
+
+    // ---- Naki OS: «Продолжить просмотр» row -----------------------------------------------------------
+
+    /** Above the dock tile Up came from: the card nearest it. False when the row is not showing. */
+    private boolean focusContinueRow(int position) {
+        if (continueRow == null || !continueRow.isShown()) return false;
+        RecyclerView.ViewHolder vh = position < 0 ? null : grid.findViewHolderForAdapterPosition(position);
+        View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
+        if (card == null) return continueRow.focusFirst();
+        int[] at = new int[2];
+        card.getLocationOnScreen(at);
+        return continueRow.focusNear(at[0] + card.getWidth() * card.getScaleX() / 2f);
+    }
+
+    /** Up from a card: the top-bar button the focus finder picks above it, or the bar's first button. */
+    private void focusTopBarFromContinue() {
+        View bar = findViewById(R.id.topButtons);
+        View from = getCurrentFocus();
+        View next = from == null ? null : from.focusSearch(View.FOCUS_UP);
+        if (next == null || !isInside(next, bar)) {
+            next = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+        }
+        next.requestFocus();
+    }
+
+    private static boolean isInside(View v, View group) {
+        for (Object p = v; p instanceof View; p = ((View) p).getParent()) if (p == group) return true;
+        return false;
+    }
+
+    /** The view's left or top in the root, from layout positions (no scroll or zoom). */
+    private int offsetInRoot(View v, boolean top) {
+        int sum = 0;
+        for (View at = v; at != null && at != root; at = at.getParent() instanceof View ? (View) at.getParent() : null) {
+            sum += top ? at.getTop() : at.getLeft();
+        }
+        return sum;
+    }
+
+    /**
+     * Places the row: its cards over the dock's columns, edge to edge with the dock tiles (150–220 dp
+     * compact cards), its bottom 28 dp above the dock's cards. It shows only where it fits between the
+     * header and the dock, and not with the cinematic shelf or the game panel, which use that band.
+     */
+    private void placeContinueRow() {
+        if (continueRow == null || isDestroyed()) return;
+        if (!dockRow || cinematic || gameDay != null || grid.getWidth() == 0) {
+            continueRow.place(0, 0, false);
+            return;
+        }
+        // Placed while the dock is on its line; a grid scrolled down hides the row anyway (scrolledAway).
+        if (!singleRow && grid.canScrollVertically(-1)) return;
+        View card = null;
+        for (int i = 0; i < grid.getChildCount() && card == null; i++) {
+            View child = grid.getChildAt(i);
+            int pos = grid.getChildAdapterPosition(child);
+            if (pos == RecyclerView.NO_POSITION || (!singleRow && pos >= COLUMNS)) continue;
+            card = child.findViewById(R.id.card);
+        }
+        if (card == null || card.getWidth() == 0) return;
+        View item = (View) card.getParent();
+        int cardTop = offsetInRoot(grid, true) + item.getTop() + card.getTop();
+        int inner = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+        int cell = inner / COLUMNS, tileW = card.getWidth();
+        int spanLeft = offsetInRoot(grid, false) + grid.getPaddingLeft() + (cell - tileW) / 2;
+        int span = (COLUMNS - 1) * cell + tileW;
+        int cardW = ContinueRow.cardWidthFor(span, density);
+        continueRow.setCardWidth(cardW);
+        int gap = Math.round(ContinueRow.GAP_DP * density);
+        int rowW = ContinueWatching.MAX * cardW + (ContinueWatching.MAX - 1) * gap;
+        int fitW = (span - (ContinueWatching.MAX - 1) * gap) / ContinueWatching.MAX;
+        float x = fitW >= Math.round(150 * density) ? spanLeft + (span - rowW) / 2f : (root.getWidth() - rowW) / 2f;
+        float bottom = cardTop - (28 + (continueDockTitle ? AppAdapter.TITLE_ROOM_DP : 0)) * density;
+        View header = (View) findViewById(R.id.leftBlock).getParent();
+        int headerBottom = offsetInRoot(header, true) + header.getHeight();
+        boolean fits = bottom - ContinueRow.heightPx(cardW, density) >= headerBottom + 12 * density;
+        continueRow.place(x, bottom, fits);
     }
 
     /** top_bar_apps buttons, in bar order. */
@@ -2798,10 +2936,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         String festiveGreeting = festive ? festival.greetingText(getResources()) : "";
         String brand = getString(R.string.brand_label).trim();
-        if (!brand.isEmpty() && !festive) {
+        // Naki OS: the brand line carries the 16dp mark and its own quieter style; a greeting gets the plain one back.
+        boolean brandLine = !brand.isEmpty() && !festive;
+        if (brandLine) {
+            Drawable mark = getDrawable(R.drawable.naki_mark);
+            if (mark != null) {
+                int size = Math.round(16 * density);
+                mark.setBounds(0, 0, size, size);
+            }
+            greeting.setCompoundDrawablesRelative(mark, null, null, null);
+            greeting.setCompoundDrawablePadding(Math.round(8 * density));
+            greeting.setLetterSpacing(0.08f);
+        } else {
+            greeting.setCompoundDrawablesRelative(null, null, null, null);
+            greeting.setLetterSpacing(greetingSpacing);
+        }
+        if (brandLine) {
             // Naki OS build: the product name stands where the time-of-day greeting would be.
             greeting.setText(brand);
-            greeting.setTextColor(greetingColor);
+            greeting.setTextColor(0xB3FFFFFF);
         } else if (!festiveGreeting.isEmpty()) {
             greeting.setText(festiveGreeting);
             greeting.setTextColor(liftTowardsWhite(festival.accentColor(), 0.25f));
@@ -3656,6 +3809,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private PopupWindow glassPopup(View panel, int width) {
         final PopupWindow popup = new PopupWindow(panel, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        // Naki OS: the panel is the regular material (the blurred wallpaper behind it, 50 % black, radius 24) and
+        // casts no elevation shadow: nothing is re-rendered while it drops in.
+        panel.setBackground(new MaterialDrawable(this, MaterialDrawable.REGULAR, 24 * density));
+        panel.setElevation(0f);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));   // needed for Back to dismiss
         popup.setOutsideTouchable(true);
         popup.setAnimationStyle(0);
@@ -3721,7 +3878,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View anchor = findViewById(R.id.btnSettings);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
-        PopupWindow popup = glassPopup(panel, (int) (220 * density));
+        PopupWindow popup = glassPopup(panel, (int) (300 * density));   // Naki OS: ~300dp
         // Inputs opens its own list once this one has closed.
         if (showInputsMenuRow) addInputRow(rows, popup, R.drawable.ic_input, getString(R.string.inputs), -1, () -> root.post(this::showInputs));
         addInputRow(rows, popup, R.drawable.ic_wifi, getString(R.string.quick_network), -1, this::openNetworkPill);
@@ -3740,7 +3897,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     () -> open(systemIntent(Settings.ACTION_SETTINGS)));
         }
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        popup.setWidth(Math.max((int) (220 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
+        popup.setWidth(Math.max((int) (300 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));   // Naki OS
         dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
         rows.getChildAt(0).requestFocus();
     }

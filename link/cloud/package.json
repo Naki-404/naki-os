@@ -4,11 +4,12 @@
   "type": "module",
   "description": "Backend of the «Наки» Alice skill and the connection point for Naki Link TVs",
   "scripts": {
-    "start": "node src/server.mjs",
-    "test": "node test-parse.mjs"
+    "start": "node src/main.mjs",
+    "test": "node test-parse.mjs && node test-unit.mjs && node test-ai.mjs && node test-e2e.mjs && node test-smarthome.mjs"
   },
   "dependencies": {
-    "ws": "8.18.3"
+    "undici": "7.30.1",
+    "ws": "8.23.1"
   },
   "engines": {
     "node": "22.x"

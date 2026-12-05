@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naki OS design tokens: one white focus, one surface, semantic dots, the radii every panel shares. The green,
+     mint and blue accents of the original launcher are gone; new screens and drawables read these instead. -->
+<resources>
+    <color name="naki_text_primary">#FFFFFFFF</color>
+    <color name="naki_text_secondary">#B3FFFFFF</color>
+    <color name="naki_focus_fill">#FFFFFFFF</color>
+    <color name="naki_on_focus">#FF0A0A0C</color>
+    <color name="naki_surface">#FF1C1C1E</color>
+    <color name="naki_hairline">#1FFFFFFF</color>
+    <color name="naki_brand_grey">#FF8E8E93</color>
+    <color name="naki_brand_white">#FFF2F2F7</color>
+    <color name="naki_ok">#FF30D158</color>
+    <color name="naki_warn">#FFFF9F0A</color>
+    <color name="naki_crit">#FFFF453A</color>
+    <!-- Selected (not focused) segment or row: 20 % white. -->
+    <color name="naki_selected_fill">#33FFFFFF</color>
+    <!-- A resting row or button on a material panel: 10 % white. -->
+    <color name="naki_rest_fill">#1AFFFFFF</color>
+    <color name="naki_icon_background">#FF000000</color>
+
+    <dimen name="naki_radius_tile">12dp</dimen>
+    <dimen name="naki_radius_card">14dp</dimen>
+    <dimen name="naki_radius_menu">24dp</dimen>
+    <dimen name="naki_radius_row">16dp</dimen>
+</resources>

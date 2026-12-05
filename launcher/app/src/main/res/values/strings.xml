@@ -154,6 +154,12 @@
     <!-- Cinematic top shelf (cinematic_home): the line under the focused dock app's name; %1$s is when it was
          last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
     <string name="last_opened">Last opened %1$s</string>
+    <!-- Naki OS: the «Continue watching» row above the dock: the line under a focused card, after the app's name.
+         %1$d is minutes or hours left, rounded up; continue_watched is the share watched when the time is unknown. -->
+    <string name="continue_left_min">%1$d min left</string>
+    <string name="continue_left_h">%1$d h left</string>
+    <string name="continue_left_hm">%1$d h %2$d min left</string>
+    <string name="continue_watched">%1$d%% watched</string>
     <!-- game_day: a game on now, in the race panel. -->
     <string name="game_live">Live now</string>
     <string name="clock_format_system">System</string>

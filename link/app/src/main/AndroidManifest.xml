@@ -21,6 +21,15 @@
     <!-- Opening apps from the background; granted with appops at install (link/DESIGN.md § Установка). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- The launcher's «Продолжить» pill reads the last watched title and asks to resume it: apps signed with the same
+         key only (Naki OS's launcher is). -->
+    <permission
+        android:name="dev.naki.link.permission.HISTORY"
+        android:protectionLevel="signature" />
+
+    <!-- «обнови Наки Линк»: a new version from a GitHub release goes to Android's installer, which asks on the screen. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Only to check which of the known apps are installed and to open them (and YouTube's search link). -->
     <queries>
         <intent>
@@ -42,6 +51,8 @@
         <package android:name="com.netflix.ninja" />
         <package android:name="org.videolan.vlc" />
         <package android:name="com.android.vending" />
+        <package android:name="com.google.android.permissioncontroller" />
+        <package android:name="com.swiftsoft.anixartd" />
     </queries>
 
     <application
@@ -101,6 +112,21 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <provider
+            android:name=".HistoryProvider"
+            android:authorities="dev.naki.link.history"
+            android:exported="true"
+            android:permission="dev.naki.link.permission.HISTORY" />
+
+        <!-- The installer's answer to an update (Updater): its confirmation screen, or why it failed. -->
+        <receiver
+            android:name=".Updater$Done"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="dev.naki.link.UPDATE_DONE" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".BootReceiver"

@@ -44,6 +44,7 @@ final class Actions {
     }
 
     static void sleep(Context c) {
+        LinkService.bye();   // before the screen goes: the line may not outlive it
         LinkAccessibility a11y = LinkAccessibility.instance;
         if (a11y != null && a11y.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)) return;
         Log.w(TAG, "sleep: accessibility service is not on (naki.py link install turns it on)");
